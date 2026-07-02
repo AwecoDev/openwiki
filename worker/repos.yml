@@ -1,0 +1,7 @@
+# Repos onboarded to automated wiki updates. The cron scan visits each one.
+# Onboarding a new repo: run `openwiki --init` against it manually (supervised,
+# section-scoped for big repos), merge the wiki PR, then add it here.
+repos:
+  - slug: AwecoDev/zagdb
+    project_label: project:zagdb
+    model: glm-5.2:cloud
