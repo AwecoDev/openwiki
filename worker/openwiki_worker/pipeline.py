@@ -81,6 +81,12 @@ def scan(slug: str) -> dict | None:
     if head == last:
         return None
 
+    # A no-op run doesn't advance .last-update.json (openwiki's snapshot
+    # gate), so without this memo a docs-only window would re-fire a full
+    # model run every cron tick until the next real change.
+    if head == _read_noop_memo(slug):
+        return None
+
     prs = json.loads(
         sh(["gh", "pr", "list", "--repo", slug, "--state", "open",
             "--json", "headRefName"]).stdout
@@ -90,6 +96,21 @@ def scan(slug: str) -> dict | None:
         return None
 
     return {"head": head}
+
+
+def _noop_memo_path(slug: str) -> Path:
+    return repo_dir(slug).with_suffix(".noop-head")
+
+
+def _read_noop_memo(slug: str) -> str:
+    try:
+        return _noop_memo_path(slug).read_text().strip()
+    except FileNotFoundError:
+        return ""
+
+
+def record_noop(slug: str, head: str) -> None:
+    _noop_memo_path(slug).write_text(head + "\n")
 
 
 def _fresh_thread() -> None:

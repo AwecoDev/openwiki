@@ -43,6 +43,7 @@ def openwiki_update_scan(input: EmptyModel, ctx: Context) -> dict:
                 results[slug] = f"update-failed: {run['log'][-200:]}"
                 continue
             if not run["changed"]:
+                pipeline.record_noop(slug, need["head"])
                 results[slug] = "no-op (wiki already accurate)"
                 continue
             landed = pipeline.land(slug, repo["project_label"], need["head"])
