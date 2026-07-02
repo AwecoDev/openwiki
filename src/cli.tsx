@@ -3245,7 +3245,7 @@ function resolveStartupCommand(command: CliCommand): CliCommand {
     const apiKeyEnvKey = getProviderApiKeyEnvKey(provider);
     const hasProviderKey = Boolean(process.env[apiKeyEnvKey]);
 
-    if (!hasProviderKey) {
+    if (!hasProviderKey && !hasOptionalApiKey(provider)) {
       return {
         kind: "error",
         exitCode: 1,
