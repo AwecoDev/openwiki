@@ -9,7 +9,7 @@ racing the checkout.
 import logging
 from datetime import timedelta
 
-from hatchet_sdk import Context, EmptyModel, Hatchet
+from hatchet_sdk import Context, Hatchet
 
 from . import pipeline
 from .config import load_repos
@@ -29,7 +29,7 @@ hatchet = Hatchet()
     execution_timeout=timedelta(hours=2),
     schedule_timeout=timedelta(hours=1),
 )
-def openwiki_update_scan(input: EmptyModel, ctx: Context) -> dict:
+def openwiki_update_scan(input: None, ctx: Context) -> dict:
     results: dict[str, str] = {}
     for repo in load_repos():
         slug = repo["slug"]
