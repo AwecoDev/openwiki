@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Hatchet worker: scheduled openwiki --update runs over onboarded repos"
 requires-python = ">=3.12"
 dependencies = [
-    "hatchet-sdk>=1.0,<2",
+    "hatchet-sdk>=2.0.3,<3",
     "pyyaml>=6",
 ]
 
