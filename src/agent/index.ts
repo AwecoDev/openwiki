@@ -435,25 +435,50 @@ async function createModel(provider: OpenWikiProvider, modelId: string) {
   const baseURL =
     process.env[OPENAI_BASE_URL_ENV_KEY] ?? providerConfig.baseURL;
 
-  return new ChatOpenAI({
+  return new SafeChatOpenAI({
     apiKey: process.env[getProviderApiKeyEnvKey(provider)],
     configuration: baseURL
       ? {
           baseURL,
         }
       : undefined,
+    maxTokens: resolveOpenAIMaxTokens(),
     model: modelId,
   });
 }
 
-class SafeChatOllama extends ChatOllama {
+export const DEFAULT_OPENAI_MAX_TOKENS = 49152;
+
+export function resolveOpenAIMaxTokens(
+  rawValue: string | undefined = process.env.OPENWIKI_MAX_TOKENS,
+): number {
+  if (rawValue === undefined || rawValue.trim() === "") {
+    return DEFAULT_OPENAI_MAX_TOKENS;
+  }
+
+  const parsed = Number(rawValue);
+  if (Number.isInteger(parsed) && parsed > 0) {
+    return parsed;
+  }
+
+  return DEFAULT_OPENAI_MAX_TOKENS;
+}
+
+export class SafeChatOpenAI extends ChatOpenAI {
+  constructor(fields?: ConstructorParameters<typeof ChatOpenAI>[0]) {
+    super({
+      ...fields,
+      maxTokens: fields?.maxTokens ?? resolveOpenAIMaxTokens(),
+    });
+  }
+
   async _generate(
     messages: BaseMessage[],
     options: this["ParsedCallOptions"],
     runManager?: CallbackManagerForLLMRun,
   ) {
     return super._generate(
-      normalizeOllamaToolMessages(messages),
+      normalizeToolMessages(messages),
       options,
       runManager,
     );
@@ -465,14 +490,54 @@ class SafeChatOllama extends ChatOllama {
     runManager?: CallbackManagerForLLMRun,
   ) {
     yield* super._streamResponseChunks(
-      normalizeOllamaToolMessages(messages),
+      normalizeToolMessages(messages),
+      options,
+      runManager,
+    );
+  }
+
+  async *_streamChatModelEvents(
+    messages: BaseMessage[],
+    options: this["ParsedCallOptions"],
+    runManager?: CallbackManagerForLLMRun,
+  ) {
+    yield* super._streamChatModelEvents(
+      normalizeToolMessages(messages),
       options,
       runManager,
     );
   }
 }
 
-function normalizeOllamaToolMessages(messages: BaseMessage[]): BaseMessage[] {
+class SafeChatOllama extends ChatOllama {
+  async _generate(
+    messages: BaseMessage[],
+    options: this["ParsedCallOptions"],
+    runManager?: CallbackManagerForLLMRun,
+  ) {
+    return super._generate(
+      normalizeToolMessages(messages),
+      options,
+      runManager,
+    );
+  }
+
+  async *_streamResponseChunks(
+    messages: BaseMessage[],
+    options: this["ParsedCallOptions"],
+    runManager?: CallbackManagerForLLMRun,
+  ) {
+    yield* super._streamResponseChunks(
+      normalizeToolMessages(messages),
+      options,
+      runManager,
+    );
+  }
+}
+
+const utf8FatalDecoder = new TextDecoder("utf-8", { fatal: true });
+
+export function normalizeToolMessages(messages: BaseMessage[]): BaseMessage[] {
   return messages.map((message) => {
     if (
       !(message instanceof ToolMessage) ||
@@ -490,6 +555,23 @@ function normalizeOllamaToolMessages(messages: BaseMessage[]): BaseMessage[] {
 
             if (isRecord(block) && typeof block.text === "string") {
               return block.text;
+            }
+
+            if (
+              isRecord(block) &&
+              block.type === "file" &&
+              typeof block.data === "string"
+            ) {
+              const bytes = Buffer.from(block.data, "base64");
+              try {
+                return utf8FatalDecoder.decode(bytes);
+              } catch {
+                const mimeType =
+                  typeof block.mimeType === "string"
+                    ? block.mimeType
+                    : "application/octet-stream";
+                return `[binary file omitted: ${mimeType}, ${bytes.length} bytes]`;
+              }
             }
 
             return JSON.stringify(block);
