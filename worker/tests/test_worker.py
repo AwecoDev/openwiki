@@ -111,6 +111,44 @@ def test_scan_records_noop_when_diff_filtered_out(tmp_path: Path, monkeypatch) -
     assert pipeline._read_noop_memo("org/repo") == "newhead123"
 
 
+def test_scan_scopes_noop_memo_per_watch_paths_and_disables_renames(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(pipeline, "WORKROOT", tmp_path)
+    repo_path = tmp_path / "org--repo"
+    (repo_path / ".git").mkdir(parents=True)
+    diff_cmds: list[list[str]] = []
+
+    def fake_sh(cmd, cwd=None, env=None, timeout=300, check=True):
+        if cmd[:2] == ["git", "fetch"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        if cmd[:2] == ["git", "rev-parse"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="head456\n", stderr="")
+        if cmd[:2] == ["git", "show"]:
+            return subprocess.CompletedProcess(
+                cmd, 0, stdout=json.dumps({"gitHead": "old000"}), stderr=""
+            )
+        if cmd[:2] == ["git", "diff"]:
+            diff_cmds.append(cmd)
+            return subprocess.CompletedProcess(
+                cmd, 0, stdout="src/server.py\nlegacy/server.py\n", stderr=""
+            )
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="[]", stderr="")
+        raise AssertionError(f"unexpected command: {cmd}")
+
+    monkeypatch.setattr(pipeline, "sh", fake_sh)
+
+    # Filtered out under docs/ watch_paths — records scoped noop only.
+    assert pipeline.scan("org/repo", watch_paths=["docs/"]) is None
+    assert pipeline._read_noop_memo("org/repo", watch_paths=["docs/"]) == "head456"
+    assert pipeline._read_noop_memo("org/repo") == ""
+
+    # Broader scan (src/ or default) is NOT suppressed by the docs/ noop memo.
+    assert pipeline.scan("org/repo", watch_paths=["src/"]) == {"head": "head456"}
+    assert all("--no-renames" in cmd for cmd in diff_cmds)
+
+
 def test_run_repo_pipeline_dry_run_skips_llm_and_pr() -> None:
     with (
         mock.patch.object(pipeline, "scan", return_value={"head": "abc123"}),

@@ -7,6 +7,7 @@ expected-output verification, one retry, leftover-junk cleanup.
 """
 
 import fnmatch
+import hashlib
 import json
 import logging
 import os
@@ -169,13 +170,15 @@ def scan(slug: str, watch_paths: list[str] | None = None) -> dict | None:
 
     # A no-op run doesn't advance .last-update.json (openwiki's snapshot
     # gate), so without this memo a docs-only window would re-fire a full
-    # model run every cron tick until the next real change.
-    if head == _read_noop_memo(slug):
+    # model run every cron tick until the next real change. Scope the memo
+    # to the effective watch_paths so a narrow on-demand filter cannot
+    # suppress a broader scan at the same HEAD.
+    if head == _read_noop_memo(slug, watch_paths):
         return None
 
     if last:
         diff_proc = sh(
-            ["git", "diff", "--name-only", f"{last}..{head}"],
+            ["git", "diff", "--no-renames", "--name-only", f"{last}..{head}"],
             cwd=d,
             check=False,
         )
@@ -192,7 +195,7 @@ def scan(slug: str, watch_paths: list[str] | None = None) -> dict | None:
                     len(changed_files),
                     watch_paths,
                 )
-                record_noop(slug, head)
+                record_noop(slug, head, watch_paths)
                 return None
 
     prs = json.loads(
@@ -217,19 +220,26 @@ def scan(slug: str, watch_paths: list[str] | None = None) -> dict | None:
     return {"head": head}
 
 
-def _noop_memo_path(slug: str) -> Path:
-    return repo_dir(slug).with_suffix(".noop-head")
+def _noop_memo_path(slug: str, watch_paths: list[str] | None = None) -> Path:
+    base = repo_dir(slug).with_suffix(".noop-head")
+    if not watch_paths:
+        return base
+    key = "\n".join(sorted(set(watch_paths))).encode("utf-8")
+    digest = hashlib.sha256(key).hexdigest()[:12]
+    return base.with_name(f"{base.name}.{digest}")
 
 
-def _read_noop_memo(slug: str) -> str:
+def _read_noop_memo(slug: str, watch_paths: list[str] | None = None) -> str:
     try:
-        return _noop_memo_path(slug).read_text().strip()
+        return _noop_memo_path(slug, watch_paths).read_text().strip()
     except FileNotFoundError:
         return ""
 
 
-def record_noop(slug: str, head: str) -> None:
-    memo_path = _noop_memo_path(slug)
+def record_noop(
+    slug: str, head: str, watch_paths: list[str] | None = None
+) -> None:
+    memo_path = _noop_memo_path(slug, watch_paths)
     memo_path.parent.mkdir(parents=True, exist_ok=True)
     memo_path.write_text(head + "\n")
 
@@ -509,7 +519,7 @@ def synthesize_erp_meta(
 
     if last:
         diff_proc = sh(
-            ["git", "diff", "--name-only", f"{last}..{head}"],
+            ["git", "diff", "--no-renames", "--name-only", f"{last}..{head}"],
             cwd=d,
             check=False,
         )

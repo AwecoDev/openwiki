@@ -69,7 +69,7 @@ def run_repo_pipeline(
             "log": run["log"][-200:],
         }
     if not run["changed"]:
-        pipeline.record_noop(slug, need["head"])
+        pipeline.record_noop(slug, need["head"], watch_paths=watch_paths)
         return {
             "slug": slug,
             "status": "no-op",
