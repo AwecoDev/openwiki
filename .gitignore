@@ -3,3 +3,9 @@ dist/
 
 *.log
 .DS_Store
+
+worker/.venv/
+worker/.pytest_cache/
+worker/.ruff_cache/
+worker/**/__pycache__/
+worker/uv.lock

@@ -7,6 +7,7 @@ export default tseslint.config(
       "coverage/**",
       "dist/**",
       "node_modules/**",
+      "worker/.venv/**",
       "*.tgz",
       "pnpm-lock.yaml",
     ],

@@ -1,6 +1,6 @@
 [project]
 name = "openwiki-worker"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hatchet worker: scheduled openwiki --update runs over onboarded repos"
 requires-python = ">=3.12"
 dependencies = [
@@ -8,5 +8,13 @@ dependencies = [
     "pyyaml>=6",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
