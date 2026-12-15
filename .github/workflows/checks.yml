@@ -2,11 +2,19 @@ name: Checks
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGISTRY: registry.internal.ffcem.com
+  IMAGE: registry.internal.ffcem.com/erp/openwiki-worker
+  CRANE_VERSION: v0.21.5
 
 jobs:
   format:
     name: Format
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, awecodev]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,7 +38,7 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, awecodev]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -52,9 +60,9 @@ jobs:
       - name: Check lint
         run: pnpm run lint:check
 
-  pack:
-    name: Pack
-    runs-on: ubuntu-latest
+  test-ts:
+    name: Build, Test, and Pack
+    runs-on: [self-hosted, Linux, X64, awecodev]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -73,5 +81,98 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build and pack
-        run: pnpm run pack:check
+      - name: Build, test, and pack
+        run: |
+          pnpm run build
+          pnpm run test
+          pnpm run pack:check
+
+  test-worker:
+    name: Worker Python Tests
+    runs-on: [self-hosted, Linux, X64, awecodev]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Ensure uv
+        run: |
+          if ! command -v uv >/dev/null 2>&1; then
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Run pytest
+        working-directory: worker
+        run: |
+          uv sync --group dev
+          uv run pytest -v
+
+  worker-image:
+    name: Worker OCI Image
+    needs: [format, lint, test-ts, test-worker]
+    runs-on: [self-hosted, Linux, X64, awecodev]
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Install crane
+        run: |
+          set -euo pipefail
+          if command -v crane >/dev/null 2>&1 && crane version | grep -q "${CRANE_VERSION#v}"; then
+            echo "crane $(crane version) already on PATH"
+          else
+            tmp=$(mktemp -d)
+            curl -fsSL "https://github.com/google/go-containerregistry/releases/download/${CRANE_VERSION}/go-containerregistry_Linux_x86_64.tar.gz" \
+              | tar -xz -C "$tmp" crane
+            install -m 0755 "$tmp/crane" "${HOME}/.local/bin/crane" || sudo install -m 0755 "$tmp/crane" /usr/local/bin/crane
+            echo "${HOME}/.local/bin" >> "$GITHUB_PATH"
+            rm -rf "$tmp"
+          fi
+          crane version
+
+      - name: Compute tags
+        id: tags
+        run: |
+          SHA_SHORT=$(echo "${{ github.sha }}" | cut -c1-12)
+          {
+            echo "sha=${SHA_SHORT}"
+            echo "sha_tag=${IMAGE}:${SHA_SHORT}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build worker image to OCI tarball
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: worker/Dockerfile
+          platforms: linux/amd64
+          push: false
+          tags: ${{ steps.tags.outputs.sha_tag }}
+          provenance: false
+          sbom: false
+          outputs: type=oci,dest=${{ runner.temp }}/openwiki-worker.tar
+
+      - name: Push via crane
+        if: >-
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+          && github.ref == 'refs/heads/main'
+        env:
+          ZOT_PUSH_USER: ${{ secrets.ZOT_PUSH_USER }}
+          ZOT_PUSH_PASSWORD: ${{ secrets.ZOT_PUSH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          oci_dir=$(mktemp -d)
+          export DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf "$oci_dir" "$DOCKER_CONFIG"' EXIT
+          tar -xf "${{ runner.temp }}/openwiki-worker.tar" -C "$oci_dir"
+          if [[ -n "${ZOT_PUSH_USER:-}" ]]; then
+            echo "${ZOT_PUSH_PASSWORD}" | crane auth login "${REGISTRY}" \
+              -u "${ZOT_PUSH_USER}" --password-stdin
+          fi
+          crane push --insecure "$oci_dir" "${{ steps.tags.outputs.sha_tag }}"
+          crane tag --insecure "${{ steps.tags.outputs.sha_tag }}" latest
+          echo "Pushed ${{ steps.tags.outputs.sha_tag }} and latest"

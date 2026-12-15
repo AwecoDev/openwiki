@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+dist
+coverage
+*.tgz
+worker/.venv
+worker/.pytest_cache
+worker/.ruff_cache
+worker/__pycache__
+worker/**/__pycache__
+openwiki
+examples
+static
+tests

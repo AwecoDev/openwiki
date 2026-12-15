@@ -3,3 +3,7 @@ dist
 node_modules
 *.tgz
 pnpm-lock.yaml
+worker/.venv
+worker/.pytest_cache
+worker/.ruff_cache
+worker/uv.lock
