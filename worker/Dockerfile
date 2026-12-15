@@ -55,4 +55,8 @@ ENV HOME=/home/worker \
     OPENAI_BASE_URL=http://litellm.internal.ffcem.com:4000/v1 \
     OPENWIKI_SKIP_BEADS=1
 
+RUN git config --global credential.https://github.com.helper '!/usr/local/bin/gh auth git-credential' \
+    && git config --global user.name "openwiki-worker" \
+    && git config --global user.email "openwiki-worker@flowersforcemeteries.com"
+
 ENTRYPOINT ["python", "-m", "openwiki_worker.main"]
