@@ -1,3 +1,5 @@
+> **Archived / Retired Fork:** This fork is retired and superseded by upstream [`langchain-ai/openwiki`](https://github.com/langchain-ai/openwiki) (`npm install -g openwiki`). Internal worker automation has been moved out of this public repository.
+
 # OpenWiki
 
 OpenWiki is a CLI that writes and maintains documentation for your codebase, built specifically for agents.
