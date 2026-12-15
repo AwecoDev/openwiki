@@ -1,8 +1,280 @@
 # Repos onboarded to automated wiki updates. The nightly cron scan visits each one.
 # Onboarding a new repo: run `openwiki --init` against it manually (supervised,
 # section-scoped for big repos), merge the wiki PR, then add it here.
+
+x-erp-watch-paths: &erp_watch_paths
+  - cmd/
+  - internal/
+  - src/
+  - backend/
+  - frontend/
+  - web/
+  - app/
+  - pkg/
+  - reads/
+  - contracts/
+  - erp-app.yaml
+  - openapi.yaml
+  - mcp-exclusions.yaml
+  - Dockerfile
+  - go.mod
+  - pyproject.toml
+  - package.json
+
 repos:
   - slug: AwecoDev/zagdb
     project_label: project:zagdb
     model: openwiki
     cadence: nightly
+
+  # Active ERP fleet (mirrors erp-meta/data/repos-manifest.txt)
+  - slug: flowers-for-cemeteries-erp/ads-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/analytics
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/assembly-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/bouquet-counter
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: Flowers-For-Cemeteries/callbook
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: Flowers-For-Cemeteries/camera-wall
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/catalog
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/commerce-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/customer-orders-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/doc-parser
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/erp-bugs
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/erp-capture
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/erp-core
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/erp-identity
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/erp-mobile
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/erp-mobile-gateway
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/erp-slack-bot
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/ffc-inventory-sync
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: Flowers-For-Cemeteries/ffc-meta-mcp
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/ffc-web-sync
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/image-store
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/inventory-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: Flowers-For-Cemeteries/label-printer
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/marketplace-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/nebula
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/neo4j-cosmos
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/placement-labels
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/pollen
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/pricing-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/print-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/purchase-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/purchasing-acquisition-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/purchasing-document-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/qr-resolver
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/quickbooks-operations
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/ringcentral-integration
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/shipping-floor
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: Flowers-For-Cemeteries/shipworks-auditor
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/shipworks-bridge
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: Flowers-For-Cemeteries/shipworks-note-intake
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/sku-desk
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/slots
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: Michaelzag/spatial-ui
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/stem-lab
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/timekeeping
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/trade-show-intelligence
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/universe
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/warehouse-intake
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/warehouse-scanner
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths
+  - slug: flowers-for-cemeteries-erp/warehouse-service
+    project_label: project:erp
+    model: openwiki
+    cadence: nightly
+    watch_paths: *erp_watch_paths

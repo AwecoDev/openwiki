@@ -165,3 +165,18 @@ def test_run_repo_pipeline_dry_run_skips_llm_and_pr() -> None:
     }
     run_mock.assert_not_called()
     land_mock.assert_not_called()
+
+
+def test_bundled_repos_yml_loads_cleanly() -> None:
+    repos = config.load_repos()
+    slugs = [r["slug"] for r in repos]
+    assert len(repos) == 51
+    assert len(set(slugs)) == 51
+    assert "AwecoDev/zagdb" in slugs
+    erp_repos = [r for r in repos if r["project_label"] == "project:erp"]
+    assert len(erp_repos) == 50
+    for repo in erp_repos:
+        assert repo["model"] == "openwiki"
+        assert repo["cadence"] == "nightly"
+        assert repo["watch_paths"]
+
